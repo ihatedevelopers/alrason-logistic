@@ -143,38 +143,28 @@ if (dest) {
   })();
 }
 
-// Hizmet galerileri: ilk görsel HTML'de; diğerleri kart ekrana yaklaşınca eklenir (ilk yükleme hafif kalsın).
-// Ekrandayken 4,5 sn'de bir sıradaki görsel; ekran dışında ve video durdurulunca durur.
-const SLIDE = 4500;
-document.querySelectorAll<HTMLElement>('[data-gallery]').forEach((fig, n) => {
-  const rest = JSON.parse(fig.dataset.gallery || '[]') as { src: string; srcset: string }[];
-  const first = fig.querySelector('img')!;
-  const dots = [...fig.querySelectorAll('.svc-dots i')];
-  if (!rest.length) return;
-  let imgs: HTMLImageElement[] = [first];
-  let i = 0, timer = 0, visible = false;
-  const show = (k: number) => {
-    imgs[i].classList.remove('on'); dots[i]?.classList.remove('on');
-    i = k;
-    imgs[i].classList.add('on'); dots[i]?.classList.add('on');
-  };
-  const tick = () => {
-    const paused = document.querySelector('.vid-toggle')?.getAttribute('aria-pressed') === 'true';
-    if (visible && !paused && !document.hidden) show((i + 1) % imgs.length);
-  };
-  new IntersectionObserver(([e]) => {
-    visible = e.isIntersecting;
-    fig.classList.toggle('run', visible);
-    if (visible && !timer) {
-      imgs = imgs.concat(rest.map((r) => {
-        const im = new Image();
-        im.src = r.src; im.srcset = r.srcset; im.sizes = first.sizes; im.alt = ''; im.width = 1200; im.height = 900;
-        im.decoding = 'async'; im.setAttribute('aria-hidden', 'true');
-        first.before(im);
-        return im;
-      }));
-      // kartlar aynı anda değişmesin diye kaydır
-      setTimeout(() => { tick(); timer = window.setInterval(tick, SLIDE); }, SLIDE - 1500 + n * 700);
-    }
-  }, { rootMargin: '300px 0px' }).observe(fig);
-});
+// Hizmet kartı videoları: karta yaklaşınca iner, ekrandayken oynar, çıkınca durur.
+// Veri tasarrufunda hiç inmez (poster kalır); üstteki durdur düğmesi bunları da durdurur.
+{
+  const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  const slow = conn?.saveData || /^(slow-2g|2g|3g)$/.test(conn?.effectiveType ?? '');
+  const heroPaused = () => document.querySelector('.vid-toggle')?.getAttribute('aria-pressed') === 'true';
+  const vids = [...document.querySelectorAll<HTMLVideoElement>('[data-svcvid] video[data-src]')];
+  if (!slow) {
+    const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+      const v = e.target as HTMLVideoElement;
+      if (e.isIntersecting && !heroPaused()) {
+        if (!v.src) { v.src = v.dataset.src!; v.addEventListener('playing', () => v.classList.add('on'), { once: true }); }
+        v.play().catch(() => {});
+      } else if (!e.isIntersecting) v.pause();
+    }), { rootMargin: '150px 0px', threshold: 0.15 });
+    vids.forEach((v) => io.observe(v));
+    document.querySelector('.vid-toggle')?.addEventListener('click', () => {
+      vids.forEach((v) => {
+        const r = v.getBoundingClientRect();
+        if (heroPaused()) v.pause();
+        else if (v.src && r.bottom > 0 && r.top < innerHeight) v.play().catch(() => {});
+      });
+    });
+  }
+}
