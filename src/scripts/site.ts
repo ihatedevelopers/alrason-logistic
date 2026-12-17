@@ -73,7 +73,7 @@ const vid = document.querySelector<HTMLVideoElement>('.hero-vid[data-src]');
 const toggle = document.querySelector<HTMLButtonElement>('.vid-toggle');
 if (vid) {
   const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
-  const slow = conn?.saveData || /^(slow-2g|2g|3g)$/.test(conn?.effectiveType ?? '');
+  const slow = conn?.saveData || /^(slow-2g|2g)$/.test(conn?.effectiveType ?? '');
   let userPaused = false;
   const load = () => {
     if (!vid.src) {
@@ -147,7 +147,7 @@ if (dest) {
 // Veri tasarrufunda hiç inmez (poster kalır); üstteki durdur düğmesi bunları da durdurur.
 {
   const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
-  const slow = conn?.saveData || /^(slow-2g|2g|3g)$/.test(conn?.effectiveType ?? '');
+  const slow = conn?.saveData || /^(slow-2g|2g)$/.test(conn?.effectiveType ?? '');
   const heroPaused = () => document.querySelector('.vid-toggle')?.getAttribute('aria-pressed') === 'true';
   const vids = [...document.querySelectorAll<HTMLVideoElement>('[data-svcvid] video[data-src]')];
   if (!slow) {
