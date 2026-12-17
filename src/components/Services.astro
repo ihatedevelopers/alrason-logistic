@@ -1,0 +1,82 @@
+---
+import Icon from './Icon.astro';
+import { waLink } from '../data/site';
+import { content, type Lang } from '../i18n/content';
+interface Props { lang: Lang }
+const t = content[Astro.props.lang];
+const s = t.services;
+---
+<section id="hizmetler" class="section services" aria-labelledby="svc-h">
+  <div class="wrap">
+    <div class="section-head split">
+      <div class="rv">
+        <p class="kicker"><b>KM 120</b>{s.kicker}</p>
+        <h2 id="svc-h" class="display" style="margin-top:1.25rem">{s.title}</h2>
+      </div>
+      <p class="lead rv">{s.lead}</p>
+    </div>
+
+    <div class="svc-list">
+      {s.items.map((it) => (
+        <article id={it.id} class="svc rv" aria-labelledby={`${it.id}-h`}>
+          <span class="svc-no" aria-hidden="true">{it.code}</span>
+          <div class="svc-main">
+            <h3 id={`${it.id}-h`} class="svc-title">{it.title}</h3>
+            <p class="svc-answer">{it.answer}</p>
+          </div>
+          <div class="svc-side">
+            <ul>
+              {it.points.map((p) => <li>{p}</li>)}
+            </ul>
+            <a class="svc-link" href={waLink(`${t.hero.waText} (${it.title})`)} target="_blank" rel="noopener">
+              {s.more}<Icon name="arrow" />
+            </a>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .services { background: var(--asphalt); }
+  .svc-list { border-top: 1px solid var(--line-strong); }
+  .svc {
+    position: relative;
+    display: grid; gap: 1.25rem;
+    padding: clamp(2rem, 4vw, 3rem) 0;
+    border-bottom: 1px solid var(--line-strong);
+  }
+  .svc::before { /* stop lambası şeridi */
+    content: ''; position: absolute; left: 0; top: -1px; height: 2px; width: 100%;
+    background: linear-gradient(90deg, var(--red-light), var(--red-deep) 40%, transparent);
+    transform: scaleX(0); transform-origin: left; transition: transform 0.8s var(--ease);
+  }
+  .svc:hover::before, .svc:focus-within::before { transform: scaleX(1); }
+  .svc-no {
+    font-variation-settings: 'wdth' 125; font-weight: 800; font-size: clamp(3rem, 7vw, 5.5rem); line-height: 0.85;
+    color: transparent; -webkit-text-stroke: 1px var(--steel-500);
+    transition: color 0.5s, -webkit-text-stroke-color 0.5s;
+  }
+  .svc:hover .svc-no { color: var(--red); -webkit-text-stroke-color: var(--red); }
+  .svc-title {
+    font-variation-settings: 'wdth' 125; font-weight: 750; text-transform: uppercase;
+    font-size: var(--step-2); letter-spacing: -0.005em; margin-bottom: 1rem;
+  }
+  .svc-answer { color: var(--steel-300); max-width: 56ch; }
+  .svc-side ul { list-style: none; margin: 0 0 1.5rem; padding: 0; display: grid; gap: 0.6rem; }
+  .svc-side li { position: relative; padding-left: 1.4rem; color: var(--chrome); font-size: 0.97rem; }
+  .svc-side li::before {
+    content: ''; position: absolute; left: 0; top: 0.65em; width: 0.7rem; height: 2px; background: var(--red-light);
+  }
+  .svc-link {
+    display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 700; font-size: 0.92rem; color: var(--white);
+    border-bottom: 1px solid var(--red-light); padding-bottom: 0.2rem;
+  }
+  .svc-link :global(svg) { width: 1.1em; transition: transform 0.3s var(--ease); }
+  .svc-link:hover :global(svg) { transform: translateX(4px); }
+
+  @media (min-width: 900px) {
+    .svc { grid-template-columns: 9rem 1.5fr 1fr; gap: 3rem; align-items: start; }
+  }
+</style>

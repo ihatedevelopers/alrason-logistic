@@ -1,0 +1,67 @@
+---
+import Icon from './Icon.astro';
+import { waLink } from '../data/site';
+import { content, type Lang } from '../i18n/content';
+interface Props { lang: Lang }
+const t = content[Astro.props.lang];
+const p = t.process;
+---
+<section id="surec" class="section process" aria-labelledby="proc-h">
+  <div class="wrap">
+    <div class="section-head rv">
+      <p class="kicker"><b>KM 480</b>{p.kicker}</p>
+      <h2 id="proc-h" class="display">{p.title}</h2>
+    </div>
+    <ol class="steps">
+      {p.steps.map((s, i) => (
+        <li class="step rv" style={`--i:${i}`}>
+          <span class="step-no">0{i + 1}</span>
+          <h3>{s.title}</h3>
+          <p class="muted">{s.text}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<section class="band" aria-label={t.band.title}>
+  <div class="wrap band-in">
+    <div>
+      <h2 class="display band-h">{t.band.title}</h2>
+      <p class="band-p">{t.band.text}</p>
+    </div>
+    <a class="btn band-btn" href={waLink(t.hero.waText)} target="_blank" rel="noopener"><Icon name="whatsapp" />{t.cta.quote}</a>
+  </div>
+</section>
+
+<style>
+  .process { background: var(--asphalt); }
+  .steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 1px; background: var(--line); border: 1px solid var(--line); }
+  @media (min-width: 640px) { .steps { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1000px) { .steps { grid-template-columns: repeat(4, 1fr); } }
+  .step {
+    position: relative; background: var(--asphalt); padding: 2rem 1.5rem 2.25rem; display: grid; gap: 0.75rem; align-content: start;
+    transition: background-color 0.4s;
+  }
+  .step:hover { background: var(--carbon); }
+  .step-no { font-family: var(--mono); color: var(--red-light); font-size: var(--step--1); letter-spacing: 0.14em; }
+  .step h3 { font-variation-settings: 'wdth' 125; text-transform: uppercase; font-weight: 750; }
+  .step p { font-size: 0.97rem; }
+
+  .band {
+    position: relative; overflow: hidden;
+    background:
+      linear-gradient(100deg, var(--red-deep) 0%, var(--red) 55%, #e00000 100%);
+    padding-block: clamp(3rem, 7vw, 5rem);
+  }
+  .band::after { /* hız çizgileri */
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: repeating-linear-gradient(100deg, transparent 0 46px, rgb(0 0 0 / 0.08) 46px 48px);
+  }
+  .band-in { position: relative; z-index: 1; display: grid; gap: 1.75rem; align-items: center; }
+  @media (min-width: 900px) { .band-in { grid-template-columns: 1fr auto; gap: 3rem; } }
+  .band-h { font-size: var(--step-3); max-width: 18ch; }
+  .band-p { margin-top: 0.75rem; color: rgb(255 255 255 / 0.85); font-size: var(--step-1); }
+  .band-btn { background: #000; color: #fff; --h: 3.6rem; padding: 0 1.75rem; }
+  .band-btn:hover { background: #151515; }
+</style>

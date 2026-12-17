@@ -1,0 +1,56 @@
+---
+import Icon from './Icon.astro';
+import { site, telLink, mailLink, waLink } from '../data/site';
+import { content, langs, paths, type Lang } from '../i18n/content';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = content[lang];
+const year = new Date().getFullYear();
+---
+<footer class="ftr">
+  <div class="wrap">
+    <div class="ftr-top">
+      <div class="ftr-brand">
+        <img src="/img/alrason-lockup.webp" width="720" height="119" alt={site.legalName} loading="lazy" decoding="async" />
+        <p class="muted">{t.footer.tagline}</p>
+      </div>
+      <nav class="ftr-nav" aria-label="Footer">
+        <a href="#hizmetler">{t.nav.services}</a>
+        <a href="#hat">{t.nav.route}</a>
+        <a href="#filo">{t.nav.fleet}</a>
+        <a href="#surec">{t.nav.process}</a>
+        <a href="#sss">{t.nav.faq}</a>
+        <a href="#iletisim">{t.nav.contact}</a>
+      </nav>
+      <div class="ftr-ct">
+        <a href={telLink}>{site.phoneDisplay}</a>
+        <a href={mailLink}>{site.email}</a>
+        <a href={waLink(t.hero.waText)} target="_blank" rel="noopener">WhatsApp</a>
+        <span class="muted">{site.address.street}<br />{site.address.locality} / {site.address.region}, {site.address.countryName}</span>
+      </div>
+    </div>
+    <div class="ftr-bot">
+      <p>© {year} {site.legalName}. {t.footer.rights}</p>
+      <div class="lang">
+        {langs.map((l) => <a href={paths[l]} hreflang={l} aria-current={l === lang ? 'true' : undefined}>{l.toUpperCase()}</a>)}
+      </div>
+      <a href="#top" class="to-top"><Icon name="up" />{t.footer.top}</a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .ftr { background: #000; border-top: 1px solid var(--line-strong); padding: clamp(3rem, 6vw, 4.5rem) 0 2rem; font-size: 0.95rem; }
+  .ftr-top { display: grid; gap: 2.5rem; padding-bottom: 2.5rem; border-bottom: 1px solid var(--line); }
+  @media (min-width: 900px) { .ftr-top { grid-template-columns: 1.3fr 1fr 1.2fr; } }
+  .ftr-brand img { width: 220px; height: auto; margin-bottom: 1rem; }
+  .ftr-nav, .ftr-ct { display: grid; gap: 0.6rem; align-content: start; }
+  .ftr-nav a, .ftr-ct a { color: var(--steel-300); width: fit-content; }
+  .ftr-nav a:hover, .ftr-ct a:hover { color: var(--white); }
+  .ftr-bot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; padding-top: 1.5rem; font-size: 0.8rem; color: var(--steel-500); }
+  .lang { display: flex; font-family: var(--mono); }
+  .lang a { padding: 0.3rem 0.45rem; }
+  .lang a[aria-current] { color: var(--white); box-shadow: inset 0 -2px 0 var(--red-light); }
+  .to-top { display: inline-flex; gap: 0.4rem; align-items: center; color: var(--steel-300); }
+  .to-top :global(svg) { width: 1rem; }
+</style>

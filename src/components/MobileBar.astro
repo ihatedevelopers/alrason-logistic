@@ -1,0 +1,30 @@
+---
+import Icon from './Icon.astro';
+import { telLink, waLink } from '../data/site';
+import { content, type Lang } from '../i18n/content';
+interface Props { lang: Lang }
+const t = content[Astro.props.lang];
+---
+<nav class="mbar" aria-label={t.cta.quoteShort}>
+  <a href={telLink} class="mb mb-call"><Icon name="phone" />{t.bar.call}</a>
+  <a href={waLink(t.hero.waText)} class="mb mb-wa" target="_blank" rel="noopener"><Icon name="whatsapp" />{t.bar.whatsapp}</a>
+</nav>
+
+<style>
+  .mbar {
+    position: fixed; z-index: 40; left: 0; right: 0; bottom: 0;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 1px;
+    padding-bottom: env(safe-area-inset-bottom);
+    background: #000; border-top: 1px solid var(--line-strong);
+  }
+  .mb {
+    display: flex; align-items: center; justify-content: center; gap: 0.55rem;
+    height: 60px; font-weight: 700; font-size: 1rem; color: var(--white);
+  }
+  .mb :global(svg) { width: 1.3rem; height: 1.3rem; }
+  .mb-call { background: #0d0d0e; }
+  .mb-wa { background: var(--red); }
+  @media (min-width: 900px) { .mbar { display: none; } }
+  :global(body) { --bar: calc(60px + env(safe-area-inset-bottom)); }
+  @media (min-width: 900px) { :global(body) { --bar: 0px; } }
+</style>

@@ -1,0 +1,81 @@
+---
+import { site } from '../data/site';
+import { media } from '../data/media';
+import { content, type Lang } from '../i18n/content';
+interface Props { lang: Lang }
+const t = content[Astro.props.lang].fleet;
+const img = media.fleet;
+---
+<section id="filo" class="section fleet" aria-labelledby="fleet-h">
+  <div class="wrap fleet-grid">
+    <div class="big rv" aria-hidden="true">
+      <span class="count" style={`--to:${site.ownedVehicles}`}></span>
+    </div>
+    <div class="fleet-copy">
+      <p class="kicker rv"><b>KM 360</b>{t.kicker}</p>
+      <h2 id="fleet-h" class="display rv">{t.title}</h2>
+      <p class="unit rv"><strong>{site.ownedVehicles}</strong> {t.unit}</p>
+      <p class="lead rv">{t.lead}</p>
+      <dl class="points">
+        {t.points.map((p) => (
+          <div class="rv">
+            <dt>{p.title}</dt>
+            <dd class="muted">{p.text}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </div>
+  {img && (
+    <figure class="wrap fleet-fig rv">
+      <img src={img.src} width={img.w} height={img.h} alt={t.imgAlt} loading="lazy" decoding="async" />
+      <figcaption>{t.note}</figcaption>
+    </figure>
+  )}
+</section>
+
+<style>
+  .fleet {
+    background:
+      radial-gradient(60% 50% at 0% 40%, rgb(131 0 0 / 0.35), transparent 70%),
+      #000;
+    overflow: hidden;
+  }
+  .fleet-grid { display: grid; gap: 2.5rem; align-items: center; }
+  @media (min-width: 900px) { .fleet-grid { grid-template-columns: 1fr 1fr; gap: 5rem; } }
+
+  @property --n { syntax: '<integer>'; initial-value: 0; inherits: false; }
+  .big { line-height: 0.8; }
+  .count {
+    --n: var(--to);
+    counter-reset: n var(--n);
+    display: block;
+    font-variation-settings: 'wdth' 125; font-weight: 900;
+    font-size: clamp(9rem, 30vw, 24rem); letter-spacing: -0.04em;
+    background: linear-gradient(180deg, #fff 0%, #bdbdc4 40%, #3a3a40 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 30px 60px rgb(255 0 0 / 0.18));
+    font-variant-numeric: tabular-nums;
+  }
+  .count::after { content: counter(n, decimal-leading-zero); }
+  @keyframes count-up { from { --n: 0; } to { --n: var(--to); } }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .count { animation: count-up linear both; animation-timeline: view(); animation-range: entry 20% cover 45%; }
+    }
+  }
+  .fleet-copy { display: grid; gap: 1.25rem; justify-items: start; }
+  .unit { font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.12em; font-size: var(--step--1); color: var(--steel-300); }
+  .unit strong { color: var(--red-light); }
+  .points { margin: 1rem 0 0; display: grid; gap: 0; width: 100%; border-top: 1px solid var(--line); }
+  .points div { display: grid; gap: 0.2rem; padding: 1rem 0; border-bottom: 1px solid var(--line); }
+  @media (min-width: 600px) { .points div { grid-template-columns: 12rem 1fr; gap: 1.5rem; } }
+  .points dt { font-weight: 700; color: var(--white); }
+  .points dd { margin: 0; }
+  .fleet-fig { position: relative; margin-top: clamp(3rem, 7vw, 5rem); margin-bottom: 0; }
+  .fleet-fig img { width: 100%; height: auto; border-radius: 6px; }
+  .fleet-fig figcaption {
+    position: absolute; right: 1rem; bottom: 1rem; font-family: var(--mono); font-size: 0.72rem;
+    letter-spacing: 0.1em; text-transform: uppercase; color: var(--steel-300); background: rgb(0 0 0 / 0.6); padding: 0.3rem 0.6rem;
+  }
+</style>

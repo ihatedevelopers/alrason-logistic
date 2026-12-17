@@ -1,0 +1,164 @@
+---
+import Icon from './Icon.astro';
+import { telLink, waLink, site } from '../data/site';
+import { media } from '../data/media';
+import { content, type Lang } from '../i18n/content';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = content[lang];
+const h = media.hero;
+// Işık izleri: [yol, süre(s), gecikme(s), opaklık, renk]
+const trails: [string, number, number, number, 'r' | 'w'][] = [
+  ['M760 900 L1046 468', 3.6, 0, 1, 'r'],
+  ['M980 900 L1050 468', 4.4, 1.2, 0.9, 'r'],
+  ['M1240 900 L1056 468', 3.1, 0.6, 1, 'r'],
+  ['M1460 900 L1060 470', 5.2, 2.1, 0.7, 'r'],
+  ['M520 900 L1042 468', 6, 3, 0.55, 'r'],
+  ['M1052 468 L160 900', 4.8, 0.3, 0.45, 'w'],
+  ['M1050 468 L-160 900', 5.6, 2.4, 0.35, 'w'],
+];
+---
+<section class="hero" aria-labelledby="h1">
+  <div class="hero-bg" aria-hidden="true">
+    {h && (
+      <picture>
+        <source media="(max-width: 700px)" srcset={h.posterMobile} type="image/webp" />
+        <img class="hero-img" src={h.poster} alt="" width="1920" height="1080" fetchpriority="high" decoding="async" />
+      </picture>
+    )}
+    {h?.video && (
+      <video class="hero-vid" data-src={h.video} muted loop playsinline preload="none" poster={h.poster}></video>
+    )}
+    <svg class="road" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <radialGradient id="glow" cx="1050" cy="470" r="620" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="#ff1a1a" stop-opacity=".55" />
+          <stop offset=".18" stop-color="#830000" stop-opacity=".45" />
+          <stop offset="1" stop-color="#000" stop-opacity="0" />
+        </radialGradient>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#000" />
+          <stop offset=".5" stop-color="#0b0203" />
+          <stop offset=".52" stop-color="#050505" />
+          <stop offset="1" stop-color="#000" />
+        </linearGradient>
+        <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.2" /></filter>
+      </defs>
+      {!h && <rect width="1600" height="900" fill="url(#sky)" />}
+      <rect width="1600" height="900" fill="url(#glow)" class="glow" />
+      <g class="lanes" stroke="#fff" fill="none">
+        <path d="M1050 470 L-300 900" stroke-opacity=".22" />
+        <path d="M1050 470 L1900 900" stroke-opacity=".22" />
+        <path d="M1050 470 L560 900" stroke-opacity=".12" stroke-dasharray="26 34" class="dash" />
+        <path d="M1050 470 L1350 900" stroke-opacity=".12" stroke-dasharray="26 34" class="dash" />
+        <path d="M0 470 H1600" stroke-opacity=".07" />
+      </g>
+      <g filter="url(#soft)" fill="none" stroke-linecap="round">
+        {trails.map(([d, dur, delay, op, c]) => (
+          <path d={d} class={`trail ${c}`} stroke-width={c === 'r' ? 5 : 3}
+            style={`--dur:${dur}s;--delay:-${delay}s;--op:${op}`} pathLength="1000" />
+        ))}
+      </g>
+    </svg>
+    <div class="hero-shade"></div>
+  </div>
+
+  <div class="wrap hero-in">
+    <p class="kicker hero-k"><b>KM 0</b>{t.hero.eyebrow}</p>
+    <h1 id="h1" class="display hero-h">
+      <span class="ln"><span>{t.hero.h1a}</span></span>
+      <span class="ln"><span class="chrome">{t.hero.h1b}</span></span>
+    </h1>
+    <p class="lead hero-lead">{t.hero.lead}</p>
+    <div class="hero-cta">
+      <a class="btn btn-red" href={waLink(t.hero.waText)} target="_blank" rel="noopener"><Icon name="whatsapp" />{t.cta.quote}</a>
+      <a class="btn btn-line" href={telLink}><Icon name="phone" />{t.cta.call} <span class="num">{site.phoneDisplay}</span></a>
+    </div>
+  </div>
+
+  <div class="wrap facts">
+    {t.hero.facts.map((f, i) => (
+      <div class="fact" style={`--i:${i}`}>
+        <span class="kicker">{f.k}</span>
+        <strong>{f.v}</strong>
+      </div>
+    ))}
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    min-height: max(660px, 100svh);
+    display: grid;
+    grid-template-rows: 1fr auto;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .hero-bg { position: absolute; inset: 0; z-index: -1; background: #000; }
+  .hero-img, .hero-vid { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .hero-vid { opacity: 0; transition: opacity 1.2s; }
+  .hero-vid.on { opacity: 1; }
+  .road { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .hero-shade {
+    position: absolute; inset: 0;
+    background:
+      linear-gradient(90deg, rgb(0 0 0 / 0.92) 0%, rgb(0 0 0 / 0.6) 45%, rgb(0 0 0 / 0) 75%),
+      linear-gradient(0deg, #000 0%, rgb(0 0 0 / 0) 35%);
+  }
+
+  .trail { stroke-dasharray: 90 2000; stroke-dashoffset: 0; opacity: var(--op); }
+  .trail.r { stroke: #ff1e1e; }
+  .trail.w { stroke: #f4f1ea; stroke-dasharray: 70 2000; }
+  .glow { animation: breathe 6s ease-in-out infinite alternate; transform-origin: 1050px 470px; }
+  @keyframes breathe { to { opacity: 0.75; transform: scale(1.06); } }
+  @keyframes run { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -1090; } }
+  @keyframes dash { to { stroke-dashoffset: -60; } }
+  @media (prefers-reduced-motion: no-preference) {
+    .trail { animation: run var(--dur) linear infinite; animation-delay: var(--delay); }
+    .dash { animation: dash 1.4s linear infinite reverse; }
+  }
+
+  .hero-in {
+    align-self: end;
+    padding-top: calc(var(--header) + 4rem);
+    padding-bottom: clamp(2rem, 5vw, 3.5rem);
+    display: grid; gap: clamp(1.25rem, 2.5vw, 1.75rem);
+    justify-items: start;
+  }
+  .hero-h { font-size: clamp(2.3rem, 1.3rem + 3.4vw, 4.6rem); max-width: 19ch; }
+  .ln { display: block; overflow: hidden; padding-bottom: 0.04em; }
+  .ln > span { display: block; }
+  .chrome {
+    background: linear-gradient(180deg, #fff 0%, #cfcfd4 45%, #8d8d95 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .hero-lead { max-width: 56ch; font-size: var(--step-0); }
+  .hero-cta { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.5rem; }
+  .num { font-family: var(--mono); font-weight: 400; color: var(--steel-300); font-size: 0.85em; display: none; }
+  @media (min-width: 520px) { .num { display: inline; } }
+
+  .facts {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    border-top: 1px solid var(--line-strong);
+    padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
+  }
+  .fact { padding: 1.1rem 1rem 0 0; display: grid; gap: 0.3rem; position: relative; }
+  .fact + .fact { padding-left: 1rem; border-left: 1px solid var(--line); }
+  .fact strong { font-size: clamp(0.95rem, 0.8rem + 0.6vw, 1.25rem); color: var(--white); font-weight: 650; line-height: 1.25; }
+  .fact::before { /* km tik işareti */
+    content: ''; position: absolute; top: -1px; left: 0; width: 28px; height: 2px; background: var(--red-light);
+  }
+  .fact + .fact::before { left: 1rem; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-k, .hero-lead, .hero-cta, .fact { animation: rise 0.9s var(--ease) both; }
+    .ln > span { animation: line-up 1s var(--ease) both; }
+    .ln:nth-child(2) > span { animation-delay: 0.12s; }
+    .hero-k { animation-delay: 0.05s; }
+    .hero-lead { animation-delay: 0.3s; }
+    .hero-cta { animation-delay: 0.42s; }
+    .fact { animation-delay: calc(0.55s + var(--i) * 0.08s); }
+    @keyframes line-up { from { transform: translateY(105%); } }
+  }
+</style>

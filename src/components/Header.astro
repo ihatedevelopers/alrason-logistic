@@ -1,0 +1,115 @@
+---
+import Icon from './Icon.astro';
+import { site, telLink, waLink } from '../data/site';
+import { content, langs, paths, type Lang } from '../i18n/content';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = content[lang];
+const links = [
+  ['#hizmetler', t.nav.services],
+  ['#hat', t.nav.route],
+  ['#filo', t.nav.fleet],
+  ['#surec', t.nav.process],
+  ['#sss', t.nav.faq],
+  ['#iletisim', t.nav.contact],
+];
+---
+<header class="hdr">
+  <div class="wrap hdr-in">
+    <a href={paths[lang]} class="brand" aria-label={`${site.brand} — ${t.footer.tagline}`}>
+      <img src="/img/alrason-lockup.webp" width="720" height="119" alt={site.legalName} fetchpriority="high" decoding="async" />
+    </a>
+    <nav class="nav" aria-label="Ana menü">
+      {links.map(([href, label]) => <a href={href}>{label}</a>)}
+    </nav>
+    <div class="hdr-act">
+      <div class="lang" role="group" aria-label="Dil / Language">
+        {langs.map((l) => (
+          <a href={paths[l]} hreflang={l} lang={l} aria-current={l === lang ? 'true' : undefined}>{l.toUpperCase()}</a>
+        ))}
+      </div>
+      <a class="btn btn-red hdr-cta" href={waLink(t.hero.waText)} target="_blank" rel="noopener">
+        <Icon name="whatsapp" />{t.cta.quoteShort}
+      </a>
+      <button class="menu-btn" popovertarget="mnav" aria-label={t.nav.menu}><Icon name="menu" /></button>
+    </div>
+  </div>
+</header>
+
+<div id="mnav" popover class="mnav">
+  <div class="mnav-top">
+    <span class="kicker"><b>A</b>{t.nav.menu}</span>
+    <button popovertarget="mnav" popovertargetaction="hide" class="mnav-close">{t.nav.close}</button>
+  </div>
+  <nav aria-label="Mobil menü">
+    {links.map(([href, label], i) => <a href={href} data-close><span>0{i + 1}</span>{label}</a>)}
+  </nav>
+  <div class="mnav-foot">
+    <div class="lang">
+      {langs.map((l) => <a href={paths[l]} hreflang={l} aria-current={l === lang ? 'true' : undefined}>{l.toUpperCase()}</a>)}
+    </div>
+    <a class="btn btn-line" href={telLink}><Icon name="phone" />{site.phoneDisplay}</a>
+  </div>
+</div>
+
+<style>
+  .hdr {
+    position: fixed; inset: 0 0 auto; z-index: 50;
+    height: var(--header);
+    border-bottom: 1px solid transparent;
+  }
+  @keyframes hdr-solid {
+    to { background: rgb(0 0 0 / 0.82); border-bottom-color: var(--line); backdrop-filter: blur(14px); }
+  }
+  @supports (animation-timeline: scroll()) {
+    .hdr { animation: hdr-solid linear both; animation-timeline: scroll(); animation-range: 0 160px; }
+  }
+  @supports not (animation-timeline: scroll()) {
+    .hdr { background: rgb(0 0 0 / 0.82); backdrop-filter: blur(14px); border-bottom-color: var(--line); }
+  }
+  .hdr-in { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; }
+  .brand { flex: none; }
+  .brand img { width: clamp(150px, 15vw, 210px); height: auto; }
+  .nav { display: none; gap: clamp(1rem, 2vw, 2rem); font-size: 0.92rem; }
+  .nav a { position: relative; color: var(--steel-300); padding-block: 0.4rem; transition: color 0.2s; }
+  .nav a::after {
+    content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px;
+    background: var(--red-light); transform: scaleX(0); transform-origin: left; transition: transform 0.35s var(--ease);
+  }
+  .nav a:hover { color: var(--white); }
+  .nav a:hover::after { transform: scaleX(1); }
+  .hdr-act { display: flex; align-items: center; gap: 1rem; }
+  .lang { display: none; font-family: var(--mono); font-size: 0.78rem; letter-spacing: 0.08em; }
+  .lang a { padding: 0.35rem 0.45rem; color: var(--steel-500); }
+  .lang a[aria-current] { color: var(--white); box-shadow: inset 0 -2px 0 var(--red-light); }
+  .lang a:hover { color: var(--white); }
+  .hdr-cta { display: none; --h: 2.6rem; font-size: 0.85rem; padding: 0 1rem; }
+  .menu-btn {
+    display: grid; place-items: center; width: 44px; height: 44px;
+    background: rgb(255 255 255 / 0.04); border: 1px solid var(--line-strong); border-radius: 4px; cursor: pointer;
+  }
+  .menu-btn :global(svg) { width: 22px; }
+
+  @media (min-width: 640px) { .lang { display: flex; } .hdr-cta { display: inline-flex; } }
+  @media (min-width: 1100px) { .nav { display: flex; } .menu-btn { display: none; } }
+
+  .mnav {
+    position: fixed; inset: 0; width: 100%; height: 100dvh; max-width: none; max-height: none;
+    margin: 0; border: 0; padding: calc(env(safe-area-inset-top) + 1.25rem) var(--pad) calc(env(safe-area-inset-bottom) + 1.5rem);
+    background: radial-gradient(120% 60% at 100% 0%, rgb(131 0 0 / 0.45), transparent 60%), #050505;
+    color: var(--chrome);
+    flex-direction: column; justify-content: space-between;
+  }
+  .mnav:popover-open { display: flex; animation: mnav-in 0.35s var(--ease); }
+  @keyframes mnav-in { from { opacity: 0; transform: translateY(-12px); } }
+  .mnav-top { display: flex; justify-content: space-between; align-items: center; }
+  .mnav-close { background: none; border: 1px solid var(--line-strong); padding: 0.6rem 1rem; border-radius: 4px; cursor: pointer; }
+  .mnav nav { display: grid; }
+  .mnav nav a {
+    display: flex; align-items: baseline; gap: 1rem; padding: 0.9rem 0; border-bottom: 1px solid var(--line);
+    font-variation-settings: 'wdth' 125; font-weight: 800; text-transform: uppercase; font-size: clamp(1.6rem, 8vw, 2.4rem); color: var(--white);
+  }
+  .mnav nav a span { font-family: var(--mono); font-size: 0.8rem; color: var(--red-light); font-weight: 400; }
+  .mnav-foot { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+  .mnav-foot .lang { display: flex; }
+</style>

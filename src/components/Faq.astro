@@ -1,0 +1,52 @@
+---
+import Icon from './Icon.astro';
+import { content, type Lang } from '../i18n/content';
+interface Props { lang: Lang }
+const f = content[Astro.props.lang].faq;
+---
+<section id="sss" class="section faq" aria-labelledby="faq-h">
+  <div class="wrap faq-grid">
+    <div class="faq-head rv">
+      <p class="kicker"><b>KM 600</b>{f.kicker}</p>
+      <h2 id="faq-h" class="display">{f.title}</h2>
+    </div>
+    <div class="qa-list">
+      {f.items.map((it, i) => (
+        <details class="qa rv" name="faq" open={i === 0}>
+          <summary>
+            <h3>{it.q}</h3>
+            <Icon name="plus" class="qa-ico" />
+          </summary>
+          <p>{it.a}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .faq { background: #000; }
+  .faq-grid { display: grid; gap: 2.5rem; }
+  @media (min-width: 1000px) {
+    .faq-grid { grid-template-columns: 0.8fr 1.2fr; gap: 5rem; }
+    .faq-head { position: sticky; top: calc(var(--header) + 2rem); align-self: start; }
+  }
+  .faq-head { display: grid; gap: 1.25rem; }
+  .qa-list { border-top: 1px solid var(--line-strong); }
+  .qa { border-bottom: 1px solid var(--line-strong); }
+  .qa summary {
+    list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 1.5rem;
+    padding: 1.4rem 0;
+  }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa h3 { font-size: var(--step-1); font-weight: 650; transition: color 0.2s; }
+  .qa summary:hover h3 { color: var(--red-light); }
+  .qa :global(.qa-ico) {
+    flex: none; width: 2rem; height: 2rem; padding: 0.4rem; border: 1px solid var(--line-strong); border-radius: 50%;
+    transition: transform 0.35s var(--ease), background-color 0.35s, border-color 0.35s;
+  }
+  .qa[open] :global(.qa-ico) { transform: rotate(45deg); background: var(--red); border-color: var(--red); }
+  .qa p { color: var(--steel-300); padding: 0 3rem 1.6rem 0; max-width: 64ch; }
+  .qa::details-content { transition: block-size 0.4s var(--ease), content-visibility 0.4s allow-discrete; block-size: 0; overflow: clip; }
+  .qa[open]::details-content { block-size: auto; }
+</style>
