@@ -10,6 +10,17 @@ const img = (n: string): Img => ({
   h: 900,
 });
 
+// Hizmet galerileri (4:3, `node scripts/gallery.mjs`): her hizmette sırayla değişir.
+const g = (n: string) => ({
+  src: `/media/g-${n}-1200.webp`,
+  srcset: `/media/g-${n}-800.webp 800w, /media/g-${n}-1200.webp 1200w, /media/g-${n}-1800.webp 1800w`,
+});
+export const galleries: Record<string, { src: string; srcset: string }[]> = {
+  '01': ['coast', 'mountain', 'istanbul', 'drone'].map(g),
+  '02': ['alps', 'bridge', 'border', 'aerial'].map(g),
+  '03': ['port', 'dock', 'doors'].map(g),
+};
+
 export const media: { hero: HeroMedia; fleet: Img; services: Record<string, Img> } = {
   hero: {
     poster: '/media/hero-1600.webp',

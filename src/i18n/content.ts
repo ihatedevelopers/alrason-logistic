@@ -12,7 +12,7 @@ export interface Content {
   meta: { title: string; description: string; ogAlt: string };
   nav: { services: string; route: string; fleet: string; process: string; faq: string; contact: string; menu: string; close: string };
   cta: { quote: string; call: string; whatsapp: string; quoteShort: string };
-  hero: { eyebrow: string; h1a: string; h1b: string; lead: string; facts: { k: string; v: string }[]; waText: string; pause: string };
+  hero: { eyebrow: string; h1a: string; h1Pre: string; h1Suf: string; dests: [string, string][]; h1b: string; lead: string; facts: { k: string; v: string }[]; waText: string; pause: string };
   route: { kicker: string; title: string; lead: string; stops: { code: string; title: string; text: string }[] };
   services: { kicker: string; title: string; lead: string; items: Service[]; more: string };
   fleet: { kicker: string; title: string; unit: string; lead: string; points: Step[]; imgAlt: string; note: string };
@@ -41,6 +41,9 @@ const tr: Content = {
   hero: {
     eyebrow: 'Fethiye · Türkiye ⇄ Avrupa',
     h1a: 'Türkiye’den Avrupa’ya',
+    h1Pre: 'Türkiye’den ',
+    h1Suf: '',
+    dests: [['eu', 'Avrupa’ya'], ['de', 'Almanya’ya'], ['fr', 'Fransa’ya'], ['nl', 'Hollanda’ya'], ['be', 'Belçika’ya'], ['it', 'İtalya’ya'], ['pl', 'Polonya’ya'], ['ro', 'Romanya’ya']],
     h1b: 'yükünüz tek muhatapla yolda.',
     lead:
       'Alrason, Fethiye merkezli bir lojistik firmasıdır. Yurt içi nakliye, Türkiye–Avrupa kara taşımacılığı ve ithalat-ihracat lojistiğini özmal araçlarımızla planlar; yükleme gününden teslimata kadar sizi bilgilendiririz.',
@@ -174,6 +177,9 @@ const en: Content = {
   hero: {
     eyebrow: 'Fethiye · Turkey ⇄ Europe',
     h1a: 'From Turkey to Europe,',
+    h1Pre: 'From Turkey to ',
+    h1Suf: ',',
+    dests: [['eu', 'Europe'], ['de', 'Germany'], ['fr', 'France'], ['be', 'Belgium'], ['it', 'Italy'], ['pl', 'Poland'], ['ro', 'Romania'], ['hu', 'Hungary']],
     h1b: 'your freight with one point of contact.',
     lead:
       'Alrason is a logistics company based in Fethiye, Turkey. We plan domestic freight, Turkey–Europe road transport and import-export logistics with our own vehicles, and keep you informed from loading day to delivery.',
@@ -307,6 +313,9 @@ const de: Content = {
   hero: {
     eyebrow: 'Fethiye · Türkei ⇄ Europa',
     h1a: 'Von der Türkei nach Europa,',
+    h1Pre: 'Von der Türkei nach ',
+    h1Suf: ',',
+    dests: [['eu', 'Europa'], ['de', 'Deutschland'], ['fr', 'Frankreich'], ['be', 'Belgien'], ['it', 'Italien'], ['pl', 'Polen'], ['ro', 'Rumänien'], ['hu', 'Ungarn']],
     h1b: 'Ihre Fracht mit einem Ansprechpartner.',
     lead:
       'Alrason ist ein Logistikunternehmen mit Sitz in Fethiye, Türkei. Wir planen Inlandstransporte, Straßentransporte Türkei–Europa und Import-Export-Logistik mit eigenen Fahrzeugen und halten Sie vom Ladetag bis zur Zustellung auf dem Laufenden.',

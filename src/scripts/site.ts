@@ -1,3 +1,4 @@
+import { flagSvg } from '../data/flags';
 // Tek küçük script: menü kapatma, harita, teklif formu, hero videosu.
 
 // Mobil menü: linke tıklanınca popover kapansın
@@ -109,3 +110,71 @@ if (vid) {
     });
   }, { passive: true });
 }
+
+// Başlık daktilosu: "Türkiye'den [bayrak] Almanya'ya" — silinip yeniden yazılır.
+// Video durdurulunca o da durur; hareket azaltmada harf harf değil, tek seferde değişir.
+const dest = document.querySelector<HTMLElement>('.dest[data-dests]');
+if (dest) {
+  const list = (JSON.parse(dest.dataset.dests!) as [string, string][]).map(([c, w]) => ({ w, f: flagSvg(c) }));
+  const word = dest.querySelector<HTMLElement>('.dest-w')!;
+  const flag = dest.querySelector<HTMLElement>('.flag')!;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const paused = () => document.querySelector('.vid-toggle')?.getAttribute('aria-pressed') === 'true';
+  const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  let i = 0;
+  const setFlag = async (svg: string) => {
+    flag.classList.add('swap'); await wait(180);
+    flag.innerHTML = svg; flag.classList.remove('swap');
+  };
+  (async () => {
+    if (document.readyState !== 'complete') await new Promise((r) => addEventListener('load', r, { once: true }));
+    await wait(3500);
+    dest.classList.add('typing');
+    for (;;) {
+      await wait(2200);
+      while (paused() || document.hidden) await wait(600);
+      const next = list[(i = (i + 1) % list.length)];
+      if (calm) { await setFlag(next.f); word.textContent = next.w; continue; }
+      const cur = [...(word.textContent || '')];
+      while (cur.length) { cur.pop(); word.textContent = cur.join(''); await wait(42); }
+      await setFlag(next.f);
+      for (const ch of next.w) { word.textContent += ch; await wait(85 + Math.random() * 40); }
+    }
+  })();
+}
+
+// Hizmet galerileri: ilk görsel HTML'de; diğerleri kart ekrana yaklaşınca eklenir (ilk yükleme hafif kalsın).
+// Ekrandayken 4,5 sn'de bir sıradaki görsel; ekran dışında ve video durdurulunca durur.
+const SLIDE = 4500;
+document.querySelectorAll<HTMLElement>('[data-gallery]').forEach((fig, n) => {
+  const rest = JSON.parse(fig.dataset.gallery || '[]') as { src: string; srcset: string }[];
+  const first = fig.querySelector('img')!;
+  const dots = [...fig.querySelectorAll('.svc-dots i')];
+  if (!rest.length) return;
+  let imgs: HTMLImageElement[] = [first];
+  let i = 0, timer = 0, visible = false;
+  const show = (k: number) => {
+    imgs[i].classList.remove('on'); dots[i]?.classList.remove('on');
+    i = k;
+    imgs[i].classList.add('on'); dots[i]?.classList.add('on');
+  };
+  const tick = () => {
+    const paused = document.querySelector('.vid-toggle')?.getAttribute('aria-pressed') === 'true';
+    if (visible && !paused && !document.hidden) show((i + 1) % imgs.length);
+  };
+  new IntersectionObserver(([e]) => {
+    visible = e.isIntersecting;
+    fig.classList.toggle('run', visible);
+    if (visible && !timer) {
+      imgs = imgs.concat(rest.map((r) => {
+        const im = new Image();
+        im.src = r.src; im.srcset = r.srcset; im.sizes = first.sizes; im.alt = ''; im.width = 1200; im.height = 900;
+        im.decoding = 'async'; im.setAttribute('aria-hidden', 'true');
+        first.before(im);
+        return im;
+      }));
+      // kartlar aynı anda değişmesin diye kaydır
+      setTimeout(() => { tick(); timer = window.setInterval(tick, SLIDE); }, SLIDE - 1500 + n * 700);
+    }
+  }, { rootMargin: '300px 0px' }).observe(fig);
+});
