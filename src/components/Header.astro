@@ -17,7 +17,7 @@ const links = [
 <header class="hdr">
   <div class="wrap hdr-in">
     <a href={paths[lang]} class="brand" aria-label={`${site.brand} — ${t.footer.tagline}`}>
-      <img src="/img/alrason-lockup.webp" width="720" height="119" alt={site.legalName} fetchpriority="high" decoding="async" />
+      <img src="/img/alrason-lockup-440.webp" srcset="/img/alrason-lockup-440.webp 440w, /img/alrason-lockup.webp 720w" sizes="220px" width="440" height="73" alt={site.legalName} decoding="async" />
     </a>
     <nav class="nav" aria-label="Ana menü">
       {links.map(([href, label]) => <a href={href}>{label}</a>)}

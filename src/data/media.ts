@@ -5,7 +5,7 @@ type Img = { src: string; srcset: string; w: number; h: number } | null;
 
 const img = (n: string): Img => ({
   src: `/media/${n}-1600.webp`,
-  srcset: `/media/${n}-900.webp 900w, /media/${n}-1600.webp 1600w`,
+  srcset: `/media/${n}-600.webp 600w, /media/${n}-900.webp 900w, /media/${n}-1600.webp 1600w`,
   w: 1600,
   h: 900,
 });
