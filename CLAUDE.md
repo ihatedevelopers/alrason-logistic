@@ -19,3 +19,8 @@ Fethiye merkezli lojistik firması (ALRASON Import Export Lojistik Ltd. Şti.) i
 - Ticaret sicilindeki tam unvan (Logistik / Lojistik?)
 - Araç sayısı ve tipleri, gerçek araç fotoğrafları
 - WhatsApp numarası telefonla aynı mı, çalışma saatleri
+
+## Demo (GitHub Pages)
+- Link: https://ihatedevelopers.github.io/alrason-logistic/ (noindex). Repo: github.com/ihatedevelopers/alrason-logistic (public).
+- Güncelleme: `npm run build:demo` → `dist/` içeriğini `gh-pages` dalına force push (scratchpad'de ayrı git ile). Normal `npm run build` gerçek domain içindir.
+- Hizmet videoları: `node scripts/svc-video.mjs`; galeri görselleri (kullanılmıyor): `scripts/gallery.mjs`.
