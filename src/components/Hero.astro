@@ -23,13 +23,13 @@ const trails: [string, number, number, number, 'r' | 'w'][] = [
     {h && (
       <picture>
         <source media="(max-width: 700px)" srcset={h.posterMobile} type="image/webp" />
-        <img class="hero-img" src={h.poster} alt="" width="1920" height="1080" fetchpriority="high" decoding="async" />
+        <img class="hero-img" src={h.poster} srcset={h.posterSet} sizes="100vw" alt="" width="1600" height="900" fetchpriority="high" decoding="async" />
       </picture>
     )}
     {h?.video && (
-      <video class="hero-vid" data-src={h.video} muted loop playsinline preload="none" poster={h.poster}></video>
+      <video class="hero-vid" data-src={h.video} data-webm={h.videoWebm} muted loop playsinline preload="none" aria-hidden="true"></video>
     )}
-    <svg class="road" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+    {!h && <svg class="road" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
       <defs>
         <radialGradient id="glow" cx="1050" cy="470" r="620" gradientUnits="userSpaceOnUse">
           <stop offset="0" stop-color="#ff1a1a" stop-opacity=".55" />
@@ -59,7 +59,7 @@ const trails: [string, number, number, number, 'r' | 'w'][] = [
             style={`--dur:${dur}s;--delay:-${delay}s;--op:${op}`} pathLength="1000" />
         ))}
       </g>
-    </svg>
+    </svg>}
     <div class="hero-shade"></div>
   </div>
 
@@ -75,6 +75,12 @@ const trails: [string, number, number, number, 'r' | 'w'][] = [
       <a class="btn btn-line" href={telLink}><Icon name="phone" />{t.cta.call} <span class="num">{site.phoneDisplay}</span></a>
     </div>
   </div>
+
+  {h?.video && (
+    <button class="vid-toggle" type="button" aria-pressed="false" aria-label={t.hero.pause} hidden>
+      <span class="i-pause" aria-hidden="true"></span><span class="i-play" aria-hidden="true"></span>
+    </button>
+  )}
 
   <div class="wrap facts">
     {t.hero.facts.map((f, i) => (
@@ -97,13 +103,29 @@ const trails: [string, number, number, number, 'r' | 'w'][] = [
   }
   .hero-bg { position: absolute; inset: 0; z-index: -1; background: #000; }
   .hero-img, .hero-vid { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .hero-img { object-position: 70% 50%; }
   .hero-vid { opacity: 0; transition: opacity 1.2s; }
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-img { animation: drift 24s ease-in-out infinite alternate; transform-origin: 80% 45%; }
+    @keyframes drift { from { transform: scale(1.02); } to { transform: scale(1.1) translateX(-1%); } }
+  }
   .hero-vid.on { opacity: 1; }
+  .vid-toggle {
+    position: absolute; z-index: 2; right: var(--pad); top: calc(var(--header) + 1rem);
+    width: 40px; height: 40px; display: grid; place-items: center; cursor: pointer;
+    background: rgb(0 0 0 / 0.45); border: 1px solid var(--line-strong); border-radius: 50%;
+    backdrop-filter: blur(6px);
+  }
+  .vid-toggle[hidden] { display: none; }
+  .i-pause { width: 10px; height: 12px; border-inline: 3px solid #fff; }
+  .i-play { display: none; width: 0; height: 0; border-block: 7px solid transparent; border-left: 11px solid #fff; margin-left: 3px; }
+  .vid-toggle[aria-pressed='true'] .i-pause { display: none; }
+  .vid-toggle[aria-pressed='true'] .i-play { display: block; }
   .road { position: absolute; inset: 0; width: 100%; height: 100%; }
   .hero-shade {
     position: absolute; inset: 0;
     background:
-      linear-gradient(90deg, rgb(0 0 0 / 0.92) 0%, rgb(0 0 0 / 0.6) 45%, rgb(0 0 0 / 0) 75%),
+      linear-gradient(90deg, rgb(0 0 0 / 0.94) 0%, rgb(0 0 0 / 0.74) 40%, rgb(0 0 0 / 0.12) 78%),
       linear-gradient(0deg, #000 0%, rgb(0 0 0 / 0) 35%);
   }
 
@@ -126,7 +148,7 @@ const trails: [string, number, number, number, 'r' | 'w'][] = [
     display: grid; gap: clamp(1.25rem, 2.5vw, 1.75rem);
     justify-items: start;
   }
-  .hero-h { font-size: clamp(2.3rem, 1.3rem + 3.4vw, 4.6rem); max-width: 19ch; }
+  .hero-h { font-size: clamp(2.3rem, 1.4rem + 3vw, 4.3rem); max-width: 14ch; }
   .ln { display: block; overflow: hidden; padding-bottom: 0.04em; }
   .ln > span { display: block; }
   .chrome {

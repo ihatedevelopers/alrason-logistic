@@ -1,6 +1,7 @@
 ---
 import Icon from './Icon.astro';
 import { waLink } from '../data/site';
+import { media } from '../data/media';
 import { content, type Lang } from '../i18n/content';
 interface Props { lang: Lang }
 const t = content[Astro.props.lang];
@@ -25,6 +26,12 @@ const s = t.services;
             <p class="svc-answer">{it.answer}</p>
           </div>
           <div class="svc-side">
+            {media.services[it.code] && (
+              <figure class="svc-fig">
+                <img src={media.services[it.code]!.src} srcset={media.services[it.code]!.srcset} sizes="(min-width: 900px) 34vw, 92vw"
+                  width="1600" height="900" alt={it.title} loading="lazy" decoding="async" />
+              </figure>
+            )}
             <ul>
               {it.points.map((p) => <li>{p}</li>)}
             </ul>
@@ -64,6 +71,9 @@ const s = t.services;
     font-size: var(--step-2); letter-spacing: -0.005em; margin-bottom: 1rem;
   }
   .svc-answer { color: var(--steel-300); max-width: 56ch; }
+  .svc-fig { margin: 0 0 1.5rem; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 6px; border: 1px solid var(--line); background: var(--carbon); }
+  .svc-fig img { width: 100%; height: 100%; object-fit: cover; filter: saturate(0.9) brightness(0.9); transition: transform 1.2s var(--ease), filter 0.6s; }
+  .svc:hover .svc-fig img { transform: scale(1.05); filter: none; }
   .svc-side ul { list-style: none; margin: 0 0 1.5rem; padding: 0; display: grid; gap: 0.6rem; }
   .svc-side li { position: relative; padding-left: 1.4rem; color: var(--chrome); font-size: 0.97rem; }
   .svc-side li::before {

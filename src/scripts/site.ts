@@ -48,18 +48,25 @@ if (form) {
   form.addEventListener('input', (e) => (e.target as HTMLElement).removeAttribute('aria-invalid'));
 }
 
-// Hero videosu: sayfa yüklendikten sonra, hareket/veri tasarrufu kapalıysa
+// Hero videosu: sayfa yüklendikten sonra başlar (veri tasarrufu açıksa hiç inmez).
+// Hareket azaltma tercihinde de oynar ama durdur/oynat düğmesi her zaman var (WCAG 2.2.2).
 const vid = document.querySelector<HTMLVideoElement>('.hero-vid[data-src]');
+const toggle = document.querySelector<HTMLButtonElement>('.vid-toggle');
 if (vid) {
   const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || conn?.saveData;
-  if (!calm) {
+  if (!conn?.saveData) {
     const start = () => {
-      vid.src = vid.dataset.src!;
-      vid.addEventListener('playing', () => vid.classList.add('on'), { once: true });
+      const webm = vid.dataset.webm && vid.canPlayType('video/webm; codecs="vp9"') ? vid.dataset.webm : '';
+      vid.src = webm || vid.dataset.src!;
+      vid.addEventListener('playing', () => { vid.classList.add('on'); toggle?.removeAttribute('hidden'); }, { once: true });
       vid.play().catch(() => {});
     };
     if (document.readyState === 'complete') setTimeout(start, 300);
     else addEventListener('load', () => setTimeout(start, 300), { once: true });
+    toggle?.addEventListener('click', () => {
+      const paused = vid.paused;
+      paused ? vid.play() : vid.pause();
+      toggle.setAttribute('aria-pressed', String(!paused));
+    });
   }
 }

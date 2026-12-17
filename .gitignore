@@ -26,3 +26,4 @@ pnpm-debug.log*
 tmp/
 assets-src/up/
 .claude/settings.local.json
+assets-src/video/*.mp4

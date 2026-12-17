@@ -12,7 +12,7 @@ export interface Content {
   meta: { title: string; description: string; ogAlt: string };
   nav: { services: string; route: string; fleet: string; process: string; faq: string; contact: string; menu: string; close: string };
   cta: { quote: string; call: string; whatsapp: string; quoteShort: string };
-  hero: { eyebrow: string; h1a: string; h1b: string; lead: string; facts: { k: string; v: string }[]; waText: string };
+  hero: { eyebrow: string; h1a: string; h1b: string; lead: string; facts: { k: string; v: string }[]; waText: string; pause: string };
   route: { kicker: string; title: string; lead: string; stops: { code: string; title: string; text: string }[] };
   services: { kicker: string; title: string; lead: string; items: Service[]; more: string };
   fleet: { kicker: string; title: string; unit: string; lead: string; points: Step[]; imgAlt: string; note: string };
@@ -50,6 +50,7 @@ const tr: Content = {
       { k: 'Filo', v: 'Özmal araçlar' },
     ],
     waText: 'Merhaba Alrason, taşıma için teklif almak istiyorum.',
+    pause: 'Arka plan videosunu durdur / oynat',
   },
   route: {
     kicker: 'Hat',
@@ -176,6 +177,7 @@ const en: Content = {
       { k: 'Fleet', v: 'Own vehicles' },
     ],
     waText: 'Hello Alrason, I would like a transport quote.',
+    pause: 'Pause / play background video',
   },
   route: {
     kicker: 'Route',
@@ -302,6 +304,7 @@ const de: Content = {
       { k: 'Fuhrpark', v: 'Eigene Fahrzeuge' },
     ],
     waText: 'Hallo Alrason, ich möchte ein Transportangebot anfragen.',
+    pause: 'Hintergrundvideo pausieren / abspielen',
   },
   route: {
     kicker: 'Route',
