@@ -23,6 +23,7 @@ const links = [
       {links.map(([href, label]) => <a href={href}>{label}</a>)}
     </nav>
     <div class="hdr-act">
+      <span class="odo" aria-hidden="true">KM <span class="odo-n"></span></span>
       <div class="lang" role="group" aria-label="Dil / Language">
         {langs.map((l) => (
           <a href={paths[l]} hreflang={l} lang={l} aria-current={l === lang ? 'true' : undefined}>{l.toUpperCase()}</a>
@@ -67,6 +68,27 @@ const links = [
   @supports not (animation-timeline: scroll()) {
     .hdr { background: rgb(0 0 0 / 0.82); backdrop-filter: blur(14px); border-bottom-color: var(--line); }
   }
+  .hdr::after { /* kaydırma ilerlemesi: stop lambası çizgisi */
+    content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; transform-origin: left; transform: scaleX(0);
+    background: linear-gradient(90deg, var(--red-deep), var(--red-light)); box-shadow: 0 0 10px rgb(255 0 0 / 0.6);
+  }
+  @keyframes progress { to { transform: scaleX(1); } }
+  /* Kilometre sayacı: sayfa boyunca KM 0000 → 2400 */
+  @property --km { syntax: '<integer>'; initial-value: 0; inherits: false; }
+  @keyframes odo { to { --km: 2400; } }
+  .odo { display: none; font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.1em; color: var(--steel-300); font-variant-numeric: tabular-nums; }
+  .odo-n { counter-reset: km var(--km); color: var(--white); }
+  .odo-n::after { content: counter(km, decimal-leading-zero); }
+  /* CTA başta sade; hero butonu ekrandan çıkınca kırmızıya döner */
+  @keyframes cta-solid { from { background: transparent; border-color: var(--line-strong); } }
+  @keyframes brand-shrink { to { transform: scale(0.88); } }
+  @supports (animation-timeline: scroll()) {
+    .hdr::after { animation: progress linear both; animation-timeline: scroll(root); }
+    .odo-n { animation: odo linear both; animation-timeline: scroll(root); }
+    .hdr-cta { animation: cta-solid linear both; animation-timeline: scroll(root); animation-range: 140px 320px; }
+    .brand img { transform-origin: left center; animation: brand-shrink linear both; animation-timeline: scroll(root); animation-range: 0 180px; }
+    @media (min-width: 1280px) { .odo { display: inline; } }
+  }
   .hdr-in { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; }
   .brand { flex: none; }
   .brand img { width: clamp(150px, 15vw, 210px); height: auto; }
@@ -90,7 +112,10 @@ const links = [
   }
   .menu-btn :global(svg) { width: 22px; }
 
-  @media (min-width: 640px) { .lang { display: flex; } .hdr-cta { display: inline-flex; } }
+  .lang { display: flex; }
+  .lang a { min-height: 44px; display: inline-flex; align-items: center; }
+  @media (max-width: 639px) { .hdr-act > .lang a { padding: 0 0.3rem; font-size: 0.72rem; } .hdr-act { gap: 0.5rem; } }
+  @media (min-width: 640px) { .hdr-cta { display: inline-flex; } }
   @media (min-width: 1100px) { .nav { display: flex; } .menu-btn { display: none; } }
 
   .mnav {

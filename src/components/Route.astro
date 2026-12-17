@@ -17,12 +17,13 @@ const t = content[Astro.props.lang].route;
     <div class="track">
       <div class="asphalt" aria-hidden="true">
         <span class="paint rv-line"></span>
+        <span class="trail"></span>
         <Icon name="truck" class="truck" />
       </div>
       <ol class="stops">
         {t.stops.map((s, i) => (
           <li class="stop rv" style={`--i:${i}`}>
-            <span class="pin" aria-hidden="true"></span>
+            <span class="pin" aria-hidden="true" style={`--i:${i}`}></span>
             <span class="code">{s.code}</span>
             <h3>{s.title}</h3>
             <p class="muted">{s.text}</p>
@@ -35,19 +36,38 @@ const t = content[Astro.props.lang].route;
 
 <style>
   .route { background: linear-gradient(180deg, #000, var(--asphalt)); }
-  .track { position: relative; container-type: inline-size; }
+  .track { position: relative; container-type: inline-size; view-timeline-name: --route; }
   .asphalt { display: none; }
-  .stops { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+  .stops { position: relative; list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
   .stop { position: relative; padding: 0 0 2.5rem 2.25rem; border-left: 1px dashed var(--line-strong); display: grid; gap: 0.5rem; }
   .stop:last-child { border-left-color: transparent; padding-bottom: 0; }
   .pin {
-    position: absolute; left: -7px; top: 0.25rem; width: 13px; height: 13px; border-radius: 50%;
+    position: absolute; z-index: 1; left: -7px; top: 0.25rem; width: 13px; height: 13px; border-radius: 50%;
     background: #000; border: 2px solid var(--red-light); box-shadow: 0 0 0 4px rgb(255 0 0 / 0.12), 0 0 18px rgb(255 0 0 / 0.5);
   }
   .code { font-family: var(--mono); font-size: var(--step--1); letter-spacing: 0.14em; color: var(--red-light); }
   .stop p { font-size: 0.98rem; max-width: 34ch; }
 
+  /* Mobil: kesik çizginin üstüne kaydırdıkça dolan kırmızı ışık */
+  .stops::before {
+    content: ''; position: absolute; left: -1px; top: 0.5rem; bottom: 2rem; width: 3px; border-radius: 3px;
+    background: linear-gradient(180deg, var(--red-light), var(--red-deep));
+    box-shadow: 0 0 14px rgb(255 0 0 / 0.6);
+    transform-origin: top;
+  }
+  @keyframes fill-y { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+  @keyframes fill-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  @keyframes drive { from { transform: translateX(0); } to { transform: translateX(calc(75cqw + 1.5rem - 70px)); } }
+  @keyframes lamp { from { background: #000; box-shadow: none; border-color: var(--steel-500); } }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .stops::before { animation: fill-y linear both; animation-timeline: --route; animation-range: cover 20% cover 70%; }
+    }
+  }
+
   @media (min-width: 900px) {
+    .stops::before { display: none; }
     .asphalt {
       display: block; position: relative; height: 72px; margin-bottom: 2.5rem;
       background: linear-gradient(180deg, #151517, #0c0c0d);
@@ -56,22 +76,30 @@ const t = content[Astro.props.lang].route;
     .paint {
       position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px;
       background: repeating-linear-gradient(90deg, #e8e8e8 0 38px, transparent 38px 70px);
-      opacity: 0.55;
+      opacity: 0.45;
+    }
+    .trail { /* stop lambası uzun pozlama izi */
+      position: absolute; left: 0; top: 50%; height: 4px; margin-top: 2px; width: calc(75cqw + 1.5rem - 64px);
+      background: linear-gradient(90deg, rgb(131 0 0 / 0), var(--red-deep) 30%, var(--red-light));
+      box-shadow: 0 0 16px rgb(255 0 0 / 0.7), 0 0 40px rgb(255 0 0 / 0.35);
+      border-radius: 4px; transform-origin: left;
     }
     .asphalt :global(.truck) {
-      position: absolute; left: 0; top: 50%; width: 76px; height: auto; margin-top: -26px;
-      color: #d9d9de; filter: drop-shadow(-30px 0 18px rgb(255 0 0 / 0.55));
+      position: absolute; left: 0; top: 50%; width: 76px; height: auto; margin-top: -24px;
+      color: #d9d9de; filter: drop-shadow(-18px 0 14px rgb(255 0 0 / 0.6));
+      transform: translateX(calc(75cqw + 1.5rem - 70px));
     }
-    @keyframes drive { from { transform: translateX(0); } to { transform: translateX(calc(100cqw - 80px)); } }
     @media (prefers-reduced-motion: no-preference) {
       @supports (animation-timeline: view()) {
-        .asphalt :global(.truck) { animation: drive linear both; animation-timeline: view(); animation-range: cover 15% cover 75%; }
+        .asphalt :global(.truck) { animation: drive linear both; animation-timeline: --route; animation-range: cover 15% cover 75%; }
+        .trail { animation: fill-x linear both; animation-timeline: --route; animation-range: cover 15% cover 75%; }
+        .pin { animation: lamp linear both; animation-timeline: --route;
+          animation-range: cover calc(14% + var(--i) * 20%) cover calc(16% + var(--i) * 20%); }
       }
     }
     .stops { grid-template-columns: repeat(4, 1fr); gap: 2rem; }
     .stop { border-left: 0; padding: 0; }
-    .pin { left: 0; top: calc(-2.5rem - 36px - 7px); }
-    .stop:first-child .pin { left: 0; }
-    .stop:nth-child(n) { animation-range: entry 5% cover calc(28% + var(--i) * 4%); }
+    /* direk: asfaltın alt kenarında */
+    .pin { left: 0; top: calc(-2.5rem - 7px); }
   }
 </style>

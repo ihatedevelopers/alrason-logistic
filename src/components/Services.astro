@@ -7,7 +7,7 @@ interface Props { lang: Lang }
 const t = content[Astro.props.lang];
 const s = t.services;
 ---
-<section id="hizmetler" class="section services" aria-labelledby="svc-h">
+<section id="hizmetler" class="section services grain" aria-labelledby="svc-h">
   <div class="wrap">
     <div class="section-head split">
       <div class="rv">
@@ -24,21 +24,19 @@ const s = t.services;
           <div class="svc-main">
             <h3 id={`${it.id}-h`} class="svc-title">{it.title}</h3>
             <p class="svc-answer">{it.answer}</p>
-          </div>
-          <div class="svc-side">
-            {media.services[it.code] && (
-              <figure class="svc-fig">
-                <img src={media.services[it.code]!.src} srcset={media.services[it.code]!.srcset} sizes="(min-width: 900px) 34vw, 92vw"
-                  width="1600" height="900" alt={it.title} loading="lazy" decoding="async" />
-              </figure>
-            )}
-            <ul>
+            <ul class="svc-pts">
               {it.points.map((p) => <li>{p}</li>)}
             </ul>
             <a class="svc-link" href={waLink(`${t.hero.waText} (${it.title})`)} target="_blank" rel="noopener">
               {s.more}<Icon name="arrow" />
             </a>
           </div>
+          {media.services[it.code] && (
+            <figure class="svc-fig">
+              <img src={media.services[it.code]!.src} srcset={media.services[it.code]!.srcset} sizes="(min-width: 900px) 40vw, 92vw"
+                width="1600" height="900" alt={it.title} loading="lazy" decoding="async" />
+            </figure>
+          )}
         </article>
       ))}
     </div>
@@ -71,12 +69,27 @@ const s = t.services;
     font-size: var(--step-2); letter-spacing: -0.005em; margin-bottom: 1rem;
   }
   .svc-answer { color: var(--steel-300); max-width: 56ch; }
-  .svc-fig { margin: 0 0 1.5rem; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 6px; border: 1px solid var(--line); background: var(--carbon); }
-  .svc-fig img { width: 100%; height: 100%; object-fit: cover; filter: saturate(0.9) brightness(0.9); transition: transform 1.2s var(--ease), filter 0.6s; }
-  .svc:hover .svc-fig img { transform: scale(1.05); filter: none; }
-  .svc-side ul { list-style: none; margin: 0 0 1.5rem; padding: 0; display: grid; gap: 0.6rem; }
-  .svc-side li { position: relative; padding-left: 1.4rem; color: var(--chrome); font-size: 0.97rem; }
-  .svc-side li::before {
+  .svc-fig {
+    position: relative; margin: 0; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 6px;
+    border: 1px solid var(--line); background: var(--carbon);
+  }
+  .svc-fig::after { /* üst kenar kırmızı parıltı */
+    content: ''; position: absolute; inset: 0 0 auto; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--red-light), transparent);
+    opacity: 0; transition: opacity 0.5s;
+  }
+  .svc:hover .svc-fig::after { opacity: 1; }
+  .svc-fig img { width: 100%; height: 100%; object-fit: cover; filter: saturate(0.92) brightness(0.88); transition: transform 1.2s var(--ease), filter 0.6s; }
+  .svc:hover .svc-fig img { transform: scale(1.04); filter: none; }
+  @keyframes settle { from { scale: 1.14; } to { scale: 1; } }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .svc-fig img { animation: settle linear both; animation-timeline: view(); animation-range: entry 0% cover 60%; }
+    }
+  }
+  .svc-pts { list-style: none; margin: 1.5rem 0 1.75rem; padding: 0; display: grid; gap: 0.6rem; }
+  .svc-pts li { position: relative; padding-left: 1.4rem; color: var(--chrome); font-size: 0.97rem; }
+  .svc-pts li::before {
     content: ''; position: absolute; left: 0; top: 0.65em; width: 0.7rem; height: 2px; background: var(--red-light);
   }
   .svc-link {
@@ -87,6 +100,7 @@ const s = t.services;
   .svc-link:hover :global(svg) { transform: translateX(4px); }
 
   @media (min-width: 900px) {
-    .svc { grid-template-columns: 9rem 1.5fr 1fr; gap: 3rem; align-items: start; }
+    .svc { grid-template-columns: 7.5rem 1.05fr 1fr; gap: 3rem; align-items: center; }
+    .svc-no { align-self: start; }
   }
 </style>

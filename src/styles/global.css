@@ -11,8 +11,8 @@
 
 :root {
   --ink: #000;
-  --asphalt: #0a0a0b;
-  --carbon: #121214;
+  --asphalt: #0d0d10;
+  --carbon: #151519;
   --steel-900: #1b1b1e;
   --steel-700: #2c2c31;
   --steel-500: #8b8b94;
@@ -187,4 +187,19 @@ p { margin: 0; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+
+/* Hero → Hizmetler kamera geçişi: Hizmetler güverte gibi açılarak hero'nun üstüne biner */
+@keyframes deck-open { from { clip-path: inset(0 3% 0 3% round 18px 18px 0 0); } to { clip-path: inset(0 0 0 0 round 0); } }
+@media (prefers-reduced-motion: no-preference) and (min-height: 600px) {
+  @supports (animation-timeline: view()) {
+    #hizmetler { animation: deck-open linear both; animation-timeline: view(); animation-range: entry 0% entry 60%; }
+  }
+}
+
+/* İnce asfalt dokusu (statik, GPU yormaz) */
+.grain { position: relative; }
+.grain::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }

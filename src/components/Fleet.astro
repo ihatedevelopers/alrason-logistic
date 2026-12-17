@@ -8,12 +8,14 @@ const img = media.fleet;
 ---
 <section id="filo" class="section fleet" aria-labelledby="fleet-h">
   <div class="wrap fleet-grid">
+    <div class="fleet-head">
+      <p class="kicker rv"><b>KM 360</b>{t.kicker}</p>
+      <h2 id="fleet-h" class="display rv">{t.title}</h2>
+    </div>
     <div class="big rv" aria-hidden="true">
       <span class="count" style={`--to:${site.ownedVehicles}`}></span>
     </div>
     <div class="fleet-copy">
-      <p class="kicker rv"><b>KM 360</b>{t.kicker}</p>
-      <h2 id="fleet-h" class="display rv">{t.title}</h2>
       <p class="unit rv"><strong>{site.ownedVehicles}</strong> {t.unit}</p>
       <p class="lead rv">{t.lead}</p>
       <dl class="points">
@@ -28,7 +30,7 @@ const img = media.fleet;
   </div>
   {img && (
     <figure class="wrap fleet-fig rv">
-      <img src={img.src} width={img.w} height={img.h} alt={t.imgAlt} loading="lazy" decoding="async" />
+      <img src={img.src} srcset={img.srcset} sizes="(min-width: 1320px) 1320px, 92vw" width={img.w} height={img.h} alt={t.imgAlt} loading="lazy" decoding="async" />
       <figcaption>{t.note}</figcaption>
     </figure>
   )}
@@ -41,8 +43,14 @@ const img = media.fleet;
       #000;
     overflow: hidden;
   }
-  .fleet-grid { display: grid; gap: 2.5rem; align-items: center; }
-  @media (min-width: 900px) { .fleet-grid { grid-template-columns: 1fr 1fr; gap: 5rem; } }
+  .fleet-grid { display: grid; gap: 1.5rem 2.5rem; grid-template-areas: 'head' 'big' 'copy'; }
+  .fleet-head { grid-area: head; display: grid; gap: 1.25rem; justify-items: start; }
+  .big { grid-area: big; }
+  .fleet-copy { grid-area: copy; }
+  @media (min-width: 900px) {
+    .fleet-grid { grid-template-columns: 1fr 1fr; grid-template-areas: 'big head' 'big copy'; column-gap: 5rem; align-items: end; }
+    .fleet-copy { align-self: start; }
+  }
 
   @property --n { syntax: '<integer>'; initial-value: 0; inherits: false; }
   .big { line-height: 0.8; }

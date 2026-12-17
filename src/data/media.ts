@@ -18,7 +18,9 @@ export const media: { hero: HeroMedia; fleet: Img; services: Record<string, Img>
     video: '/media/hero.mp4', // node scripts/film.mjs hero
     videoWebm: '/media/hero.webm',
   },
-  fleet: img('yard'),
+  fleet: img('fleet'),
   // hizmet sırasıyla: yurt içi, Avrupa, ithalat-ihracat
   services: { '01': img('mountain'), '02': img('bridge'), '03': img('dock') },
 };
+
+// fleet: assets-src/flow/cine-1.webp (Upscayl 4x) — tek tır, '04' ile çelişmesin diye

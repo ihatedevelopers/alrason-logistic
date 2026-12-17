@@ -22,7 +22,7 @@ export interface Content {
   contact: {
     kicker: string; title: string; lead: string;
     labels: { phone: string; whatsapp: string; email: string; address: string; hours: string };
-    form: { title: string; name: string; phone: string; from: string; to: string; cargo: string; date: string; submit: string; mail: string; note: string; msgIntro: string };
+    form: { title: string; name: string; phone: string; from: string; to: string; cargo: string; date: string; submit: string; mail: string; note: string; msgIntro: string; service: string; chips: string[]; ph: { name: string; phone: string; from: string; to: string; cargo: string }; preview: string; required: string; slip: string };
     map: { title: string; load: string; open: string };
   };
   footer: { tagline: string; rights: string; imgNote: string; top: string };
@@ -149,6 +149,12 @@ const tr: Content = {
       mail: 'E-posta ile gönder',
       note: 'Bilgileriniz sunucumuzda saklanmaz; mesaj doğrudan WhatsApp ya da e-posta uygulamanızda açılır.',
       msgIntro: 'Merhaba Alrason, taşıma teklifi almak istiyorum.',
+      service: 'Hizmet',
+      chips: ['Yurt içi', 'Türkiye ⇄ Avrupa', 'İthalat / İhracat'],
+      ph: { name: 'Ad Soyad veya firma', phone: '05xx xxx xx xx', from: 'Örn. Fethiye / Muğla', to: 'Örn. Münih / Almanya', cargo: 'Örn. 12 palet, 8 ton' },
+      preview: 'WhatsApp mesaj önizlemesi',
+      required: 'Bu alanı doldurun',
+      slip: 'SEVK TALEBİ',
     },
     map: { title: 'Ofis konumu', load: 'Haritayı yükle', open: 'Google Haritalar’da aç' },
   },
@@ -276,6 +282,12 @@ const en: Content = {
       mail: 'Send by email',
       note: 'Your details are not stored on our server; the message opens directly in WhatsApp or your email app.',
       msgIntro: 'Hello Alrason, I would like a transport quote.',
+      service: 'Service',
+      chips: ['Domestic', 'Turkey ⇄ Europe', 'Import / Export'],
+      ph: { name: 'Full name or company', phone: '+44 ...', from: 'e.g. Fethiye, Turkey', to: 'e.g. Munich, Germany', cargo: 'e.g. 12 pallets, 8 t' },
+      preview: 'WhatsApp message preview',
+      required: 'Please fill in this field',
+      slip: 'SHIPMENT REQUEST',
     },
     map: { title: 'Office location', load: 'Load map', open: 'Open in Google Maps' },
   },
@@ -403,6 +415,12 @@ const de: Content = {
       mail: 'Per E-Mail senden',
       note: 'Ihre Angaben werden nicht auf unserem Server gespeichert; die Nachricht öffnet sich direkt in WhatsApp oder Ihrem E-Mail-Programm.',
       msgIntro: 'Hallo Alrason, ich möchte ein Transportangebot anfragen.',
+      service: 'Leistung',
+      chips: ['Inland', 'Türkei ⇄ Europa', 'Import / Export'],
+      ph: { name: 'Name oder Firma', phone: '+49 ...', from: 'z. B. Fethiye, Türkei', to: 'z. B. München', cargo: 'z. B. 12 Paletten, 8 t' },
+      preview: 'Vorschau der WhatsApp-Nachricht',
+      required: 'Bitte ausfüllen',
+      slip: 'TRANSPORTANFRAGE',
     },
     map: { title: 'Bürostandort', load: 'Karte laden', open: 'In Google Maps öffnen' },
   },

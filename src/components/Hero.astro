@@ -61,6 +61,7 @@ const trails: [string, number, number, number, 'r' | 'w'][] = [
       </g>
     </svg>}
     <div class="hero-shade"></div>
+    <div class="hero-veil"></div>
   </div>
 
   <div class="wrap hero-in">
@@ -76,11 +77,14 @@ const trails: [string, number, number, number, 'r' | 'w'][] = [
     </div>
   </div>
 
-  {h?.video && (
-    <button class="vid-toggle" type="button" aria-pressed="false" aria-label={t.hero.pause} hidden>
-      <span class="i-pause" aria-hidden="true"></span><span class="i-play" aria-hidden="true"></span>
-    </button>
-  )}
+  <div class="wrap hero-railwrap">
+    {h?.video && (
+      <button class="vid-toggle" type="button" aria-pressed="false" aria-label={t.hero.pause} hidden>
+        <span class="i-pause" aria-hidden="true"></span><span class="i-play" aria-hidden="true"></span>
+      </button>
+    )}
+    <div class="hero-rail"></div>
+  </div>
 
   <div class="wrap facts">
     {t.hero.facts.map((f, i) => (
@@ -93,25 +97,80 @@ const trails: [string, number, number, number, 'r' | 'w'][] = [
 </section>
 
 <style>
+  /* ——— "Ignition Aperture" girişi ——— */
   .hero {
+    --ease-cin: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-sweep: cubic-bezier(0.65, 0, 0.35, 1);
     position: relative;
-    min-height: max(660px, 100svh);
+    min-height: max(620px, calc(100svh - var(--bar)));
     display: grid;
-    grid-template-rows: 1fr auto;
+    grid-template-rows: 1fr auto auto;
     overflow: hidden;
     isolation: isolate;
   }
   .hero-bg { position: absolute; inset: 0; z-index: -1; background: #000; }
   .hero-img, .hero-vid { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .hero-img { object-position: 70% 50%; }
-  .hero-vid { opacity: 0; transition: opacity 1.2s; }
-  @media (prefers-reduced-motion: no-preference) {
-    .hero-img { animation: drift 24s ease-in-out infinite alternate; transform-origin: 80% 45%; }
-    @keyframes drift { from { transform: scale(1.02); } to { transform: scale(1.1) translateX(-1%); } }
-  }
+  .hero-vid { opacity: 0; transition: opacity 0.8s; }
   .hero-vid.on { opacity: 1; }
+  .road { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .hero-shade {
+    position: absolute; inset: 0;
+    background:
+      linear-gradient(90deg, rgb(0 0 0 / 0.9) 0%, rgb(0 0 0 / 0.55) 38%, rgb(0 0 0 / 0) 70%),
+      radial-gradient(85% 90% at 78% 52%, transparent 0%, rgb(0 0 0 / 0.35) 60%, rgb(0 0 0 / 0.8) 100%),
+      linear-gradient(0deg, #000 0%, rgb(0 0 0 / 0) 32%),
+      linear-gradient(180deg, rgb(0 0 0 / 0.6) 0%, rgb(0 0 0 / 0) 18%);
+  }
+  .hero-veil { position: absolute; inset: 0; background: #000; opacity: 0; }
+
+  .hero-in {
+    align-self: end;
+    padding-top: calc(var(--header) + 4rem);
+    padding-bottom: clamp(1.75rem, 4vw, 3rem);
+    display: grid; gap: clamp(1.1rem, 2.2vw, 1.6rem);
+    justify-items: start;
+  }
+  /* Başlık: 1. satır tek parça beyaz, 2. satır en fazla 2 satır krom */
+  .hero-h {
+    font-size: clamp(1.9rem, 7.4vw, 2.6rem);
+    font-variation-settings: 'wdth' 110;
+    line-height: 0.96; letter-spacing: -0.02em; max-width: 17ch;
+  }
+  .hero-h:lang(de) { font-size: clamp(1.6rem, 6.3vw, 2.2rem); font-variation-settings: 'wdth' 100; }
+  @media (min-width: 640px) {
+    .hero-h { font-size: clamp(2.6rem, 5vw, 3.6rem); font-variation-settings: 'wdth' 118; max-width: 18ch; }
+    .hero-h:lang(de) { font-size: clamp(2.2rem, 4.2vw, 3rem); font-variation-settings: 'wdth' 104; max-width: 22ch; }
+  }
+  @media (min-width: 1100px) {
+    .hero-h { font-size: clamp(3.1rem, 3.4vw + 0.4rem, 4.5rem); font-variation-settings: 'wdth' 125; line-height: 0.93; letter-spacing: -0.025em; max-width: none; }
+    .hero-h:lang(de) { font-size: clamp(2.6rem, 2.9vw + 0.4rem, 3.9rem); font-variation-settings: 'wdth' 108; max-width: none; }
+    .hero-h:lang(en) .ln:nth-child(2) > span, .hero-h:lang(de) .ln:nth-child(2) > span { max-width: 22ch; }
+    .ln:first-child > span { white-space: nowrap; }
+    .ln:nth-child(2) > span { max-width: 17ch; }
+  }
+  .ln { display: block; overflow: hidden; padding-bottom: 0.05em; }
+  .ln + .ln { margin-top: 0.06em; }
+  .ln > span { display: block; }
+  .chrome {
+    background: linear-gradient(105deg, #8b8b94 0%, #d8d8de 36%, #fff 49%, #fff 52%, #c8c8d0 64%, #82828a 100%);
+    background-size: 240% 100%; background-position: 0% 0;
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .hero-lead { max-width: 54ch; font-size: var(--step-0); color: #c4c4ca; }
+  .hero-cta { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.35rem; }
+  .num { font-family: var(--mono); font-weight: 400; color: var(--steel-300); font-size: 0.85em; display: none; }
+  @media (min-width: 520px) { .num { display: inline; } }
+
+  /* Kırmızı ufuk çizgisi + video düğmesi */
+  .hero-railwrap { position: relative; }
+  .hero-rail {
+    height: 1px; width: 100%; transform-origin: left;
+    background: linear-gradient(90deg, var(--red-light), var(--red-deep) 24%, var(--line-strong) 55%);
+    box-shadow: 0 0 12px rgb(255 0 0 / 0.5);
+  }
   .vid-toggle {
-    position: absolute; z-index: 2; right: var(--pad); top: calc(var(--header) + 1rem);
+    position: absolute; z-index: 2; right: 0; bottom: 0.9rem;
     width: 40px; height: 40px; display: grid; place-items: center; cursor: pointer;
     background: rgb(0 0 0 / 0.45); border: 1px solid var(--line-strong); border-radius: 50%;
     backdrop-filter: blur(6px);
@@ -121,66 +180,53 @@ const trails: [string, number, number, number, 'r' | 'w'][] = [
   .i-play { display: none; width: 0; height: 0; border-block: 7px solid transparent; border-left: 11px solid #fff; margin-left: 3px; }
   .vid-toggle[aria-pressed='true'] .i-pause { display: none; }
   .vid-toggle[aria-pressed='true'] .i-play { display: block; }
-  .road { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .hero-shade {
-    position: absolute; inset: 0;
-    background:
-      linear-gradient(90deg, rgb(0 0 0 / 0.94) 0%, rgb(0 0 0 / 0.74) 40%, rgb(0 0 0 / 0.12) 78%),
-      linear-gradient(0deg, #000 0%, rgb(0 0 0 / 0) 35%);
-  }
-
-  .trail { stroke-dasharray: 90 2000; stroke-dashoffset: 0; opacity: var(--op); }
-  .trail.r { stroke: #ff1e1e; }
-  .trail.w { stroke: #f4f1ea; stroke-dasharray: 70 2000; }
-  .glow { animation: breathe 6s ease-in-out infinite alternate; transform-origin: 1050px 470px; }
-  @keyframes breathe { to { opacity: 0.75; transform: scale(1.06); } }
-  @keyframes run { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -1090; } }
-  @keyframes dash { to { stroke-dashoffset: -60; } }
-  @media (prefers-reduced-motion: no-preference) {
-    .trail { animation: run var(--dur) linear infinite; animation-delay: var(--delay); }
-    .dash { animation: dash 1.4s linear infinite reverse; }
-  }
-
-  .hero-in {
-    align-self: end;
-    padding-top: calc(var(--header) + 4rem);
-    padding-bottom: clamp(2rem, 5vw, 3.5rem);
-    display: grid; gap: clamp(1.25rem, 2.5vw, 1.75rem);
-    justify-items: start;
-  }
-  .hero-h { font-size: clamp(2.3rem, 1.4rem + 3vw, 4.3rem); max-width: 14ch; }
-  .ln { display: block; overflow: hidden; padding-bottom: 0.04em; }
-  .ln > span { display: block; }
-  .chrome {
-    background: linear-gradient(180deg, #fff 0%, #cfcfd4 45%, #8d8d95 100%);
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-  }
-  .hero-lead { max-width: 56ch; font-size: var(--step-0); }
-  .hero-cta { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.5rem; }
-  .num { font-family: var(--mono); font-weight: 400; color: var(--steel-300); font-size: 0.85em; display: none; }
-  @media (min-width: 520px) { .num { display: inline; } }
 
   .facts {
     display: grid; grid-template-columns: repeat(3, 1fr);
-    border-top: 1px solid var(--line-strong);
-    padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
+    padding-bottom: calc(1.25rem + env(safe-area-inset-bottom));
   }
-  .fact { padding: 1.1rem 1rem 0 0; display: grid; gap: 0.3rem; position: relative; }
+  .fact { padding: 1rem 0.75rem 0 0; display: grid; gap: 0.3rem; position: relative; }
   .fact + .fact { padding-left: 1rem; border-left: 1px solid var(--line); }
-  .fact strong { font-size: clamp(0.95rem, 0.8rem + 0.6vw, 1.25rem); color: var(--white); font-weight: 650; line-height: 1.25; }
-  .fact::before { /* km tik işareti */
-    content: ''; position: absolute; top: -1px; left: 0; width: 28px; height: 2px; background: var(--red-light);
-  }
-  .fact + .fact::before { left: 1rem; }
+  .fact strong { font-size: clamp(0.9rem, 0.78rem + 0.6vw, 1.25rem); color: var(--white); font-weight: 650; line-height: 1.25; }
+
+  /* SVG yedek yol (görsel yoksa) */
+  .trail { stroke-dasharray: 90 2000; stroke-dashoffset: 0; opacity: var(--op); }
+  .trail.r { stroke: #ff1e1e; }
+  .trail.w { stroke: #f4f1ea; stroke-dasharray: 70 2000; }
+
+  @keyframes aperture { from { clip-path: inset(7svh 0); } to { clip-path: inset(0); } }
+  @keyframes lens-settle { from { transform: scale(1.08); } to { transform: scale(1); } }
+  @keyframes rail-fire { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  @keyframes line-clip { from { clip-path: inset(0 0 100% 0); transform: translateY(22%); } to { clip-path: inset(0 0 -10% 0); transform: none; } }
+  @keyframes chrome-sweep { from { background-position: 100% 0; } to { background-position: 0% 0; } }
+  @keyframes hero-push { to { transform: scale(1.14); } }
+  @keyframes veil-in { to { opacity: 0.75; } }
+  @keyframes hero-lift { to { transform: translateY(-9svh) scale(0.97); opacity: 0.1; } }
 
   @media (prefers-reduced-motion: no-preference) {
-    .hero-k, .hero-lead, .hero-cta, .fact { animation: rise 0.9s var(--ease) both; }
-    .ln > span { animation: line-up 1s var(--ease) both; }
-    .ln:nth-child(2) > span { animation-delay: 0.12s; }
-    .hero-k { animation-delay: 0.05s; }
-    .hero-lead { animation-delay: 0.3s; }
-    .hero-cta { animation-delay: 0.42s; }
-    .fact { animation-delay: calc(0.55s + var(--i) * 0.08s); }
-    @keyframes line-up { from { transform: translateY(105%); } }
+    .hero-bg { animation: aperture 950ms var(--ease-cin) both; }
+    .hero-img { animation: lens-settle 1400ms var(--ease-cin) both; }
+    .hero-rail { animation: rail-fire 1100ms var(--ease-cin) 150ms both; }
+    .ln > span { animation: line-clip 850ms var(--ease-cin) 120ms both; }
+    .ln:nth-child(2) > span { animation-delay: 240ms; }
+    .chrome { animation: line-clip 850ms var(--ease-cin) 240ms both, chrome-sweep 1300ms var(--ease-sweep) 1050ms both; }
+    .hero-k { animation: rise 650ms var(--ease-cin) 80ms both; }
+    .hero-lead { animation: rise 750ms var(--ease-cin) 380ms both; }
+    .hero-cta { animation: rise 750ms var(--ease-cin) 480ms both; }
+    .fact { animation: rise 700ms var(--ease-cin) calc(540ms + var(--i) * 90ms) both; }
+
+    /* Kamera ileri: hero sabit kalır, itilir ve kararır; Hizmetler üstüne biner */
+    @media (min-height: 600px) {
+      .hero { position: sticky; top: 0; z-index: 0; }
+      @supports (animation-timeline: scroll()) {
+        .hero-bg {
+          animation: aperture 950ms var(--ease-cin) both, hero-push linear both;
+          animation-timeline: auto, scroll(root);
+          animation-range: normal, 0 75svh;
+        }
+        .hero-veil { animation: veil-in linear both; animation-timeline: scroll(root); animation-range: 0 75svh; }
+        .hero-in { animation: hero-lift linear both; animation-timeline: scroll(root); animation-range: 0 65svh; }
+      }
+    }
   }
 </style>

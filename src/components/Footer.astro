@@ -30,7 +30,7 @@ const year = new Date().getFullYear();
       </div>
     </div>
     <div class="ftr-bot">
-      <p>© {year} {site.legalName}. {t.footer.rights}</p>
+      <p>© {year} {site.legalName} {t.footer.rights}</p>
       <div class="lang">
         {langs.map((l) => <a href={paths[l]} hreflang={l} aria-current={l === lang ? 'true' : undefined}>{l.toUpperCase()}</a>)}
       </div>

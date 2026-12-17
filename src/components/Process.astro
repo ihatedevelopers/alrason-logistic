@@ -1,12 +1,12 @@
 ---
 import Icon from './Icon.astro';
-import { waLink } from '../data/site';
+import { waLink, telLink, site } from '../data/site';
 import { content, type Lang } from '../i18n/content';
 interface Props { lang: Lang }
 const t = content[Astro.props.lang];
 const p = t.process;
 ---
-<section id="surec" class="section process" aria-labelledby="proc-h">
+<section id="surec" class="section process grain" aria-labelledby="proc-h">
   <div class="wrap">
     <div class="section-head rv">
       <p class="kicker"><b>KM 480</b>{p.kicker}</p>
@@ -16,6 +16,7 @@ const p = t.process;
       {p.steps.map((s, i) => (
         <li class="step rv" style={`--i:${i}`}>
           <span class="step-no">0{i + 1}</span>
+          <span class="ghost" aria-hidden="true">0{i + 1}</span>
           <h3>{s.title}</h3>
           <p class="muted">{s.text}</p>
         </li>
@@ -30,7 +31,10 @@ const p = t.process;
       <h2 class="display band-h">{t.band.title}</h2>
       <p class="band-p">{t.band.text}</p>
     </div>
-    <a class="btn band-btn" href={waLink(t.hero.waText)} target="_blank" rel="noopener"><Icon name="whatsapp" />{t.cta.quote}</a>
+    <div class="band-cta">
+      <a class="btn band-btn" href={waLink(t.hero.waText)} target="_blank" rel="noopener"><Icon name="whatsapp" />{t.cta.quote}</a>
+      <a class="band-tel" href={telLink}><Icon name="phone" /><span><small>{t.cta.call}</small>{site.phoneDisplay}</span></a>
+    </div>
   </div>
 </section>
 
@@ -44,6 +48,23 @@ const p = t.process;
     transition: background-color 0.4s;
   }
   .step:hover { background: var(--carbon); }
+  .ghost {
+    position: absolute; right: 0.75rem; bottom: -0.6rem; pointer-events: none;
+    font-variation-settings: 'wdth' 125; font-weight: 900; font-size: clamp(4.5rem, 8vw, 7rem); line-height: 1;
+    color: transparent; -webkit-text-stroke: 1px rgb(255 255 255 / 0.07);
+    transition: -webkit-text-stroke-color 0.4s, color 0.4s;
+  }
+  .step:hover .ghost { color: rgb(188 2 2 / 0.12); -webkit-text-stroke-color: rgb(255 0 0 / 0.35); }
+  .step { overflow: hidden; min-height: 15rem; }
+  @media (min-width: 1000px) {
+    .step:not(:last-child)::after { /* akış oku */
+      content: '→'; position: absolute; right: -0.55rem; top: 2rem; z-index: 2;
+      width: 1.1rem; height: 1.1rem; display: grid; place-items: center; font-size: 0.75rem;
+      background: var(--red); color: #fff; border-radius: 50%;
+    }
+    .step { overflow: visible; }
+    .steps { overflow: hidden; }
+  }
   .step-no { font-family: var(--mono); color: var(--red-light); font-size: var(--step--1); letter-spacing: 0.14em; }
   .step h3 { font-variation-settings: 'wdth' 125; text-transform: uppercase; font-weight: 750; }
   .step p { font-size: 0.97rem; }
@@ -62,6 +83,12 @@ const p = t.process;
   @media (min-width: 900px) { .band-in { grid-template-columns: 1fr auto; gap: 3rem; } }
   .band-h { font-size: var(--step-3); max-width: 18ch; }
   .band-p { margin-top: 0.75rem; color: rgb(255 255 255 / 0.85); font-size: var(--step-1); }
+  .band-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.75rem; }
   .band-btn { background: #000; color: #fff; --h: 3.6rem; padding: 0 1.75rem; }
+  .band-tel { display: inline-flex; align-items: center; gap: 0.7rem; color: #fff; font-weight: 700; font-size: 1.15rem; }
+  .band-tel :global(svg) { width: 2.4rem; height: 2.4rem; padding: 0.55rem; border: 1px solid rgb(255 255 255 / 0.5); border-radius: 50%; }
+  .band-tel span { display: grid; line-height: 1.2; }
+  .band-tel small { font-family: var(--mono); font-weight: 400; font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: rgb(255 255 255 / 0.85); }
+  .band-tel:hover :global(svg) { background: #000; border-color: #000; }
   .band-btn:hover { background: #151515; }
 </style>
